@@ -210,7 +210,6 @@ web-security-labs/
 │   ├── sqli.test.ts
 │   ├── brokenAccessControl.test.ts
 │   └── safety.test.ts            The most important tests in the repo
-└── .github/workflows/ci.yml
 ```
 
 Every lab module exports both `...Vulnerable` and `...Secure` variants side by side,

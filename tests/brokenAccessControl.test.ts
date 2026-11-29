@@ -78,7 +78,11 @@ test("SECURE: a missing note is indistinguishable from a forbidden one", () => {
   const forbidden = readNoteSecure(alice, BOB_NOTE_ID);
 
   assert.equal(missing.status, forbidden.status);
-  assert.equal(missing.error, forbidden.error);
+  // Narrowed via status: only the "denied" variant carries `error`.
+  assert.equal(
+    missing.status === 403 ? missing.error : null,
+    forbidden.status === 403 ? forbidden.error : null,
+  );
 });
 
 test("SECURE: enumeration via probeAllNotes yields only owned records", () => {

@@ -8,7 +8,7 @@
     "node": ">=22.6.0"
   },
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.ts",
     "start": "node src/server.ts",
     "typecheck": "tsc --noEmit"
   },
@@ -23,5 +23,8 @@
     "security-education"
   ],
   "dependencies": {},
-  "devDependencies": {}
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
 }
