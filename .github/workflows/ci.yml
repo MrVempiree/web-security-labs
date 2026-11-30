@@ -1,0 +1,40 @@
+name: CI
+
+# NOTE: this file is staged for the maintainer to enable by copying it to
+# .github/workflows/ci.yml (the GitHub App used for automation lacks the
+# `workflows` permission, so it cannot be pushed via the API).
+# It runs the repo's real test suite: 65 Node tests + typecheck.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [22, 24]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dev dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Typecheck
+        run: npm run typecheck
