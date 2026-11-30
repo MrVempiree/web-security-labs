@@ -39,10 +39,10 @@ same file, a few lines apart**. You do not have to remember which blog post said
 
 **Node.js 22.6 or newer.** Nothing else.
 
-There is no build step, no `node_modules`, and no install step — the project has zero
-runtime dependencies and runs TypeScript directly via Node's built-in type stripping.
-A security tool that asks you to trust a 200-package dependency tree before it will
-start is a bad security tool.
+There is no build step and no install step for running the labs or the tests — the
+project has zero runtime dependencies and runs TypeScript directly via Node's
+built-in type stripping. The only dev tooling is TypeScript + `@types/node`,
+needed solely for `npm run typecheck`.
 
 ## Installation
 
