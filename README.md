@@ -78,6 +78,31 @@ npm start
 
 Then open <http://127.0.0.1:8080> for a list of every lab.
 
+## Demo
+
+Start the lab server and hit the XSS lab twice with the same payload —
+once vulnerable, once fixed:
+
+```bash
+npm start   # listens on http://127.0.0.1:8080
+curl -s "http://127.0.0.1:8080/xss/vulnerable?bio=<script>alert(1)</script>"
+curl -s "http://127.0.0.1:8080/xss/secure?bio=<script>alert(1)</script>"
+```
+
+Real output, trimmed to the line that carries the payload:
+
+```text
+<!-- vulnerable -->
+<p class="bio"><script>alert(1)</script></p>
+<!-- secure -->
+<p class="bio">&lt;script&gt;alert(1)&lt;/script&gt;</p>
+```
+
+Same input, same endpoint shape: the vulnerable renderer echoes the payload
+as live markup, the secure renderer encodes it into inert text. The SQLi lab
+shows the same contrast in data — `' OR '1'='1` returns 3 rows from
+`/sqli/vulnerable` and 0 rows from `/sqli/secure`.
+
 ---
 
 ## Lab 1 — Cross-Site Scripting
