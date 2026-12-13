@@ -52,6 +52,11 @@ export type BindDecision =
 
 function parsePort(raw: string | undefined): number {
   if (raw === undefined || raw.trim() === "") return DEFAULT_PORT;
+  if (!/^\d+$/.test(raw.trim())) {
+    throw new Error(
+      `PORT must be an integer between 1 and 65535, received: ${raw}`,
+    );
+  }
   const parsed = Number.parseInt(raw, 10);
   if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65535) {
     throw new Error(
@@ -70,11 +75,12 @@ function parsePort(raw: string | undefined): number {
 export function evaluateBind(
   env: NodeJS.ProcessEnv = process.env,
 ): BindDecision {
-  const host = env.HOST?.trim() || DEFAULT_HOST;
+  const rawHost = env.HOST?.trim() || DEFAULT_HOST;
+  const host = rawHost.toLowerCase().replace(/^\[(.*)\]$/, "$1");
   const port = parsePort(env.PORT);
   const override = env[OVERRIDE_ENV_VAR];
 
-  if (LOOPBACK_ADDRESSES.has(host)) {
+  if (LOOPBACK_ADDRESSES.has(host) || /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)) {
     return { allowed: true, host, port };
   }
 

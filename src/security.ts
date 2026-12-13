@@ -47,6 +47,9 @@ export function escapeJsString(input: string): string {
   return input
     .replace(/\\/g, "\\\\")
     .replace(/"/g, '\\"')
+    .replace(/'/g, "\\'")
+    .replace(/\n/g, "\\n")
+    .replace(/\r/g, "\\r")
     .replace(/</g, "\\u003C")
     .replace(/>/g, "\\u003E")
     .replace(/\u2028/g, "\\u2028")
