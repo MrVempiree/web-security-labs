@@ -7,7 +7,7 @@ behave differently.
 > **These labs contain deliberately vulnerable code. They bind to localhost only and
 > must never be deployed. See [Safety](#safety) and [SECURITY.md](SECURITY.md).**
 
-[![tests](https://img.shields.io/badge/tests-65%20passing-brightgreen)](https://github.com/MrVempiree/web-security-labs)
+[![tests](https://img.shields.io/badge/tests-70%20passing-brightgreen)](https://github.com/MrVempiree/web-security-labs)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-success)](package.json)
 [![node](https://img.shields.io/badge/node-%3E%3D22.6-5FA04E)](https://nodejs.org)
@@ -64,8 +64,8 @@ npm test
 Expected output:
 
 ```
-# tests 65
-# pass 65
+# tests 70
+# pass 70
 # fail 0
 ```
 
