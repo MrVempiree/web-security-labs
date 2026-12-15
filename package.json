@@ -20,6 +20,7 @@
     "xss",
     "sql-injection",
     "broken-access-control",
+    "ssrf",
     "security-education"
   ],
   "dependencies": {},

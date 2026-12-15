@@ -7,7 +7,7 @@ behave differently.
 > **These labs contain deliberately vulnerable code. They bind to localhost only and
 > must never be deployed. See [Safety](#safety) and [SECURITY.md](SECURITY.md).**
 
-[![tests](https://img.shields.io/badge/tests-70%20passing-brightgreen)](https://github.com/MrVempiree/web-security-labs)
+[![tests](https://img.shields.io/badge/tests-86%20passing-brightgreen)](https://github.com/MrVempiree/web-security-labs)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-success)](package.json)
 [![node](https://img.shields.io/badge/node-%3E%3D22.6-5FA04E)](https://nodejs.org)
@@ -27,6 +27,7 @@ same file, a few lines apart**. You do not have to remember which blog post said
 | [`src/labs/xss.ts`](src/labs/xss.ts) | XSS — CWE-79 | Context-aware output encoding, and why "escape everything" is not a strategy |
 | [`src/labs/sqli.ts`](src/labs/sqli.ts) | SQL injection — CWE-89 | Why parameterised queries work structurally, not by filtering |
 | [`src/labs/brokenAccessControl.ts`](src/labs/brokenAccessControl.ts) | IDOR — CWE-639 | Authenticating is not authorising |
+| [`src/labs/ssrf.ts`](src/labs/ssrf.ts) | SSRF — CWE-918 | Validate the URL before fetching, and re-validate every redirect |
 
 ## Who this helps
 
@@ -64,8 +65,8 @@ npm test
 Expected output:
 
 ```
-# tests 70
-# pass 70
+# tests 86
+# pass 86
 # fail 0
 ```
 
@@ -214,6 +215,52 @@ and you can see the vulnerable path leaking all 3 records to one user. The mitig
 in production are opaque random identifiers, rate limiting, and alerting on repeated
 authorisation failures.
 
+## Lab 4 — Server-Side Request Forgery (SSRF)
+
+**Try it:**
+
+```bash
+# VULNERABLE — the server fetches the cloud metadata endpoint for you
+curl "http://127.0.0.1:8080/ssrf/vulnerable?url=http://169.254.169.254/latest/meta-data/iam/security-credentials/lab-role"
+
+# SECURE — same URL, blocked before any fetch happens
+curl -i "http://127.0.0.1:8080/ssrf/secure?url=http://169.254.169.254/latest/meta-data/iam/security-credentials/lab-role"
+
+# SECURE — the allowlisted guide still works
+curl "http://127.0.0.1:8080/ssrf/secure?url=https://docs.example.com/guide"
+```
+
+**Expected output.**
+
+| Request | Vulnerable | Secure |
+|---|---|---|
+| metadata endpoint (`169.254.169.254`) | `200 fetched`, synthetic credentials in the body | `403 blocked`, no fetch made |
+| loopback admin (`localhost:8080/admin`) | `200 fetched` | `403 blocked` |
+| allowlisted URL that redirects to metadata | `200 fetched` after following the redirect | `403 blocked` at the redirect hop |
+| allowlisted guide (`docs.example.com/guide`) | `200 fetched` | `200 fetched` |
+
+**Why it works.** `fetchUrlVulnerable` fetches whatever URL it is given and
+follows redirects blindly, so whoever controls the URL controls where the
+*server* sends requests from — including internal addresses the attacker
+cannot reach directly. `fetchUrlSecure` validates the URL against an exact
+allowlist (one host, https only, no embedded credentials, no non-standard
+port) **before** fetching, and re-validates every redirect hop. The ordering
+is the point: a counting-fetcher test proves a blocked URL produces no
+request at all, because filtering the response afterwards would be too late —
+the internal request would already have been made.
+
+**The part people get wrong.** Validating only the first URL. An allowlisted
+URL that redirects to `169.254.169.254` is still SSRF, and so are the
+userinfo trick (`https://docs.example.com@169.254.169.254/`, where the
+allowed name is just the username) and lookalike hosts
+(`docs.example.com.evil.example`). Each of those has a test.
+
+**What this lab does not show.** No real network is involved — the upstream is
+an in-memory fixture table, so the metadata endpoint is modelled, never
+contacted. DNS is not modelled either: in production an allowlist must also
+resolve the hostname, reject private/reserved addresses, and defend against
+DNS rebinding between the check and the fetch.
+
 ---
 
 ## Architecture
@@ -229,11 +276,13 @@ web-security-labs/
 │   └── labs/
 │       ├── xss.ts                Lab 1 — vulnerable + secure renderers
 │       ├── sqli.ts               Lab 2 — query builders + tiny evaluator
-│       └── brokenAccessControl.ts  Lab 3 — readNoteVulnerable / readNoteSecure
+│       ├── brokenAccessControl.ts  Lab 3 — readNoteVulnerable / readNoteSecure
+│       └── ssrf.ts               Lab 4 — fetchUrlVulnerable / fetchUrlSecure
 ├── tests/
 │   ├── xss.test.ts
 │   ├── sqli.test.ts
 │   ├── brokenAccessControl.test.ts
+│   ├── ssrf.test.ts
 │   └── safety.test.ts            The most important tests in the repo
 ```
 
@@ -288,8 +337,9 @@ Stated plainly, because a security tool that oversells itself is worse than no t
   caveat above.
 - **No browser.** XSS is asserted on markup, not on observed execution. No DOM-based
   or stored XSS is modelled.
-- **Three labs only.** No CSRF, SSRF, file upload, path traversal, or session
-  management yet.
+- **Four labs only.** No CSRF, file upload, path traversal, or session
+  management yet. The SSRF lab uses a fixture upstream — no real network,
+  and no DNS/rebinding modelling (see Lab 4).
 - **No rate limiting or auth.** The `?as=` session parameter is a lab convenience, not
   a login system.
 - **IDOR is single-tenant.** No multi-tenancy or RBAC modelling.
