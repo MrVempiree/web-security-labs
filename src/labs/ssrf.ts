@@ -161,7 +161,15 @@ export function fetchUrlVulnerable(
       redirectsFollowed < MAX_REDIRECTS
     ) {
       const next = parseUrl(new URL(response.location, url).href);
-      if (next === null) break;
+      if (next === null) {
+        return {
+          outcome: "fetched",
+          status: response.status,
+          body: response.body,
+          finalUrl: url.href,
+          redirectsFollowed,
+        };
+      }
       url = next;
       redirectsFollowed += 1;
       continue;
@@ -248,7 +256,15 @@ export function fetchUrlSecure(
       redirectsFollowed < MAX_REDIRECTS
     ) {
       const next = parseUrl(new URL(response.location, url).href);
-      if (next === null) break;
+      if (next === null) {
+        return {
+          outcome: "fetched",
+          status: response.status,
+          body: response.body,
+          finalUrl: url.href,
+          redirectsFollowed,
+        };
+      }
       url = next;
       redirectsFollowed += 1;
       continue;
