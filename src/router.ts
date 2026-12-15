@@ -16,6 +16,7 @@ import {
   renderTooltipVulnerable,
 } from "./labs/xss.ts";
 import { queryUsersSecure, queryUsersVulnerable } from "./labs/sqli.ts";
+import { fetchUrlSecure, fetchUrlVulnerable } from "./labs/ssrf.ts";
 import {
   readNoteSecure,
   readNoteVulnerable,
@@ -75,6 +76,9 @@ const ROUTES: Readonly<Record<string, Handler>> = {
   <li><a href="/sqli/secure?name=%27%20OR%20%271%27%3D%271">/sqli/secure</a></li>
   <li><a href="/idor/vulnerable?id=102&amp;as=alice">/idor/vulnerable (alice -&gt; bob's note)</a></li>
   <li><a href="/idor/secure?id=102&amp;as=alice">/idor/secure (alice -&gt; bob's note)</a></li>
+  <li><a href="/ssrf/vulnerable?url=http%3A%2F%2F169.254.169.254%2Flatest%2Fmeta-data%2Fiam%2Fsecurity-credentials%2Flab-role">/ssrf/vulnerable (metadata endpoint)</a></li>
+  <li><a href="/ssrf/secure?url=http%3A%2F%2F169.254.169.254%2Flatest%2Fmeta-data%2Fiam%2Fsecurity-credentials%2Flab-role">/ssrf/secure (metadata endpoint)</a></li>
+  <li><a href="/ssrf/secure?url=https%3A%2F%2Fdocs.example.com%2Fguide">/ssrf/secure (allowlisted guide)</a></li>
 </ul>
 </body></html>`,
     ),
@@ -130,6 +134,16 @@ const ROUTES: Readonly<Record<string, Handler>> = {
       return json(400, { error: "id must be an integer" });
     }
     const result = readNoteSecure(sessionFrom(url), id);
+    return json(result.status, result);
+  },
+
+  "/ssrf/vulnerable": (url) => {
+    const result = fetchUrlVulnerable(url.searchParams.get("url") ?? "");
+    return json(result.status, result);
+  },
+
+  "/ssrf/secure": (url) => {
+    const result = fetchUrlSecure(url.searchParams.get("url") ?? "");
     return json(result.status, result);
   },
 

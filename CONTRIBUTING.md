@@ -25,7 +25,7 @@ You need Node.js 22.6 or later. There are no runtime dependencies and nothing to
    cd web-security-labs
    ```
 
-2. Run the tests (70 of them, using Node's built-in runner):
+2. Run the tests (86 of them, using Node's built-in runner):
 
    ```sh
    npm test
