@@ -3,6 +3,10 @@ name: Vempire Bot
 on:
   issues:
     types: [opened]
+  issue_comment:
+    types: [created]
+  discussion:
+    types: [created]
   pull_request_target:
     types: [opened, reopened, synchronize, closed]
   workflow_run:
@@ -15,6 +19,7 @@ permissions:
   contents: read
   issues: write
   pull-requests: write
+  discussions: write
   actions: read
 
 jobs:
@@ -28,6 +33,10 @@ jobs:
           sparse-checkout: |
             .vempire.json
           sparse-checkout-cone-mode: false
-      - uses: MrVempiree/vempire-bot@v0.3.0
+      - uses: MrVempiree/vempire-bot@v0.4.0
         with:
           config-path: .vempire.json
+          ai-base-url: https://integrate.api.nvidia.com/v1
+          ai-model: qwen/qwen4-35b-a3b
+          ai-verifier-model: qwen/qwen4-35b-a3b
+          ai-api-key: ${{ secrets.VEMPIRE_AI_API_KEY }}
