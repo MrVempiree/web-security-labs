@@ -1,0 +1,33 @@
+name: Vempire Bot
+
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened, reopened, synchronize, closed]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  actions: read
+
+jobs:
+  vempire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref || github.ref }}
+          persist-credentials: false
+          sparse-checkout: |
+            .vempire.json
+          sparse-checkout-cone-mode: false
+      - uses: MrVempiree/vempire-bot@v0.3.0
+        with:
+          config-path: .vempire.json
