@@ -107,3 +107,15 @@ test("no route is accidentally mounted at the server root path twice", () => {
   const unique = new Set(ROUTE_PATHS);
   assert.equal(unique.size, ROUTE_PATHS.length);
 });
+test("invalid 127.x octets are refused, not treated as loopback", () => {
+  for (const host of ["127.999.1.1", "127.0.0.256", "127.1.2"]) {
+    const decision = evaluateBind(env({ HOST: host }));
+    assert.equal(decision.allowed, false, `${host} must be refused`);
+  }
+});
+
+test("the whole valid 127/8 block is loopback with no warning", () => {
+  const decision = evaluateBind(env({ HOST: "127.0.0.2" }));
+  assert.equal(decision.allowed, true);
+  assert.equal(exposureWarning("127.0.0.2"), "");
+});

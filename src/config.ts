@@ -50,6 +50,21 @@ export type BindDecision =
       readonly port: number;
     };
 
+/**
+ * True only for real loopback addresses. The whole 127.0.0.0/8 block is
+ * loopback, but each octet must be a valid 0-255 value: "127.999.1.1"
+ * matches a loose regex yet is not a bindable address, and must be
+ * refused here with a clear reason instead of crashing at listen().
+ */
+export function isLoopbackHost(host: string): boolean {
+  if (LOOPBACK_ADDRESSES.has(host)) return true;
+  const parts = host.split(".");
+  if (parts.length !== 4 || parts[0] !== "127") return false;
+  return parts.every(
+    (part) => /^\d{1,3}$/.test(part) && Number(part) <= 255,
+  );
+}
+
 function parsePort(raw: string | undefined): number {
   if (raw === undefined || raw.trim() === "") return DEFAULT_PORT;
   if (!/^\d+$/.test(raw.trim())) {
@@ -80,7 +95,7 @@ export function evaluateBind(
   const port = parsePort(env.PORT);
   const override = env[OVERRIDE_ENV_VAR];
 
-  if (LOOPBACK_ADDRESSES.has(host) || /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)) {
+  if (isLoopbackHost(host)) {
     return { allowed: true, host, port };
   }
 
@@ -106,7 +121,7 @@ export function evaluateBind(
  * Kept separate so tests can assert on the policy without capturing stdout.
  */
 export function exposureWarning(host: string): string {
-  if (LOOPBACK_ADDRESSES.has(host)) return "";
+  if (isLoopbackHost(host)) return "";
   return (
     `\n  WARNING: listening on ${host}, which is reachable off-machine.\n` +
     `  These labs contain deliberately vulnerable code. Do not expose this\n` +
