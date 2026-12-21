@@ -5,7 +5,7 @@ implementation** with a **remediated one**, plus automated tests that prove the 
 behave differently.
 
 > **These labs contain deliberately vulnerable code. They bind to localhost only and
-> must never be deployed. See [Safety](#safety) and [SECURITY.md](SECURITY.md).**
+> must never be deployed. See [Responsible use](#responsible-use-safety) and [SECURITY.md](SECURITY.md).**
 
 [![tests](https://img.shields.io/badge/tests-88%20passing-brightgreen)](https://github.com/MrVempiree/web-security-labs)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -14,7 +14,7 @@ behave differently.
 
 ---
 
-## What this is
+## Problem
 
 Most XSS/SQLi tutorials give you a payload and a `curl` command. This gives you both
 sides of the fix, in one readable file, with a test that fails if you break either.
@@ -45,7 +45,7 @@ project has zero runtime dependencies and runs TypeScript directly via Node's
 built-in type stripping. The only dev tooling is TypeScript + `@types/node`,
 needed solely for `npm run typecheck`.
 
-## Installation
+## Install
 
 ```bash
 git clone https://github.com/MrVempiree/web-security-labs.git
@@ -79,7 +79,7 @@ npm start
 
 Then open <http://127.0.0.1:8080> for a list of every lab.
 
-## Demo
+## Example
 
 Start the lab server and hit the XSS lab twice with the same payload —
 once vulnerable, once fixed:
@@ -289,11 +289,14 @@ web-security-labs/
 Every lab module exports both `...Vulnerable` and `...Secure` variants side by side,
 and both are exercised by the tests.
 
-## Testing
+## Tests
 
 ```bash
 npm test
 ```
+
+88 tests, 88 passing, 0 failing (the count in the badge and the
+quick-start output above).
 
 **What the tests actually assert.** They assert on *generated output* — the markup
 that was produced, the rows that came back, the status that was returned. They do
@@ -304,7 +307,7 @@ executes in Chrome", and it is deliberately the claim made here.
 that makes shipping vulnerable code acceptable at all: the server will not bind to a
 routable interface without an explicit acknowledgement.
 
-## Safety
+## Responsible use (safety)
 
 The security controls, in order of importance:
 
@@ -329,7 +332,7 @@ make the labs safe. Do not run them on a shared machine, on a VPS, in a containe
 a published port, or behind a reverse proxy that forwards to them. Do not point the
 `/sqli/vulnerable` or `/idor/vulnerable` routes at any system you do not own.
 
-## Known limitations
+## Limitations
 
 Stated plainly, because a security tool that oversells itself is worse than no tool:
 
@@ -348,7 +351,7 @@ Stated plainly, because a security tool that oversells itself is worse than no t
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). New labs are welcome — read the
-[limitations](#known-limitations) section first so you know what "done" means here.
+[limitations](#limitations) section first so you know what "done" means here.
 
 ## License
 
