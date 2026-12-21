@@ -33,7 +33,7 @@ jobs:
           sparse-checkout: |
             .vempire.json
           sparse-checkout-cone-mode: false
-      - uses: MrVempiree/vempire-bot@v0.6.0
+      - uses: MrVempiree/vempire-bot@v0.7.0
         with:
           config-path: .vempire.json
           ai-base-url: https://integrate.api.nvidia.com/v1
